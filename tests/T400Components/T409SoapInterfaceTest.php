@@ -36,9 +36,9 @@ class T409SoapInterfaceTest extends TestCase
     {
         $interface = new TestableSoapInterface();
 
-        $client = $interface->buildClient("https://www.example.com/ws")->getClient();
-        Assert::assertSame($client, $interface->buildClient("https://www.example.com/ws")->getClient());
-        Assert::assertSame($client, $interface->buildClient("https://www.example.com/ws")->getClient());
+        $client = $interface->clientFor("https://www.example.com/ws");
+        Assert::assertSame($client, $interface->clientFor("https://www.example.com/ws"));
+        Assert::assertSame($client, $interface->clientFor("https://www.example.com/ws"));
     }
 
     /**
@@ -48,18 +48,18 @@ class T409SoapInterfaceTest extends TestCase
     {
         $interface = new TestableSoapInterface();
 
-        $client = $interface->buildClient("https://www.example.com/ws")->getClient();
-        $otherUrl = $interface->buildClient("https://www.example.org/ws")->getClient();
+        $client = $interface->clientFor("https://www.example.com/ws");
+        $otherUrl = $interface->clientFor("https://www.example.org/ws");
         Assert::assertNotSame($client, $otherUrl);
 
-        $withAuth = $interface->buildClient("https://www.example.org/ws", "user", "secret")->getClient();
+        $withAuth = $interface->clientFor("https://www.example.org/ws", "user", "secret");
         Assert::assertNotSame($otherUrl, $withAuth);
-        Assert::assertSame($withAuth, $interface->buildClient("https://www.example.org/ws", "user", "secret")->getClient());
+        Assert::assertSame($withAuth, $interface->clientFor("https://www.example.org/ws", "user", "secret"));
 
-        $otherPwd = $interface->buildClient("https://www.example.org/ws", "user", "other")->getClient();
+        $otherPwd = $interface->clientFor("https://www.example.org/ws", "user", "other");
         Assert::assertNotSame($withAuth, $otherPwd);
 
-        Assert::assertNotSame($client, $interface->buildClient("https://www.example.com/ws")->getClient());
+        Assert::assertNotSame($client, $interface->clientFor("https://www.example.com/ws"));
     }
 }
 
@@ -69,10 +69,12 @@ class T409SoapInterfaceTest extends TestCase
 class TestableSoapInterface extends SOAPInterface
 {
     /**
-     * Get the current SOAP client.
+     * Build the client for a target and return it.
      */
-    public function getClient(): SoapClient
+    public function clientFor(string $targetUrl, ?string $httpUser = null, ?string $httpPwd = null): SoapClient
     {
+        $this->buildClient($targetUrl, $httpUser, $httpPwd);
+
         return $this->client;
     }
 }
