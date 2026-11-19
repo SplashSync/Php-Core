@@ -43,6 +43,20 @@ class SOAPInterface implements CommunicationInterface
     protected array $options;
 
     /**
+     * Hash of the options the current client was built with
+     *
+     * The client is kept alive as long as the options are unchanged, so the
+     * sequential calls of a process share one connection: the HTTP keep-alive
+     * of the SOAP client only pays when the same client is reused.
+     *
+     * It also avoids leaking sockets on PHP < 8.3.24 / 8.4.11, where a destroyed
+     * SoapClient never closed its connection (php-src GH-18990).
+     *
+     * @var string
+     */
+    protected string $clientHash = "";
+
+    /**
      * @var SoapClient
      */
     protected SoapClient $client;
@@ -94,8 +108,16 @@ class SOAPInterface implements CommunicationInterface
         }
 
         //====================================================================//
+        // Reuse Current Soap Client if Options are Unchanged
+        $hash = md5(serialize($this->options));
+        if (isset($this->client) && ($hash === $this->clientHash)) {
+            return $this;
+        }
+
+        //====================================================================//
         // Build Generic Soap Client
         $this->client = new SoapClient(null, $this->options);
+        $this->clientHash = $hash;
 
         return $this;
     }
