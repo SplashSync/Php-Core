@@ -22,6 +22,8 @@ Full documentation: docs/
 - docs/05-helpers/index.md - Helper classes reference
 - docs/06-testing/index.md - Testing your connector
 - docs/07-ecosystem/index.md - Related packages
+- docs/08-ai-tools/overview.md - AI tools: definition, kinds, response, raw output
+- docs/08-ai-tools/capabilities.md - Capabilities and resources
 
 ## Key Concepts
 
@@ -36,6 +38,11 @@ Define what data can be synchronized using `FieldsFactory` fluent API.
 
 ### Widgets
 Dashboard components. Extend `AbstractWidget`.
+
+### AI Tools
+Operations exposed to AI agents. Extend `AbstractAiTool` in `Splash\Local\AiTools`, declare inputs
+and outputs with `FieldsFactory`, implement `run()`. Implement `CapabilityAwareInterface` to follow
+a standard capability.
 
 ## Quick Start
 

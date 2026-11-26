@@ -96,6 +96,13 @@ Beyond this core library, Splash provides higher-level packages for specific use
 | [Widgets](04-widgets/overview.md) | Build dashboard widgets |
 | [Helpers Reference](05-helpers/index.md) | PricesHelper, ObjectsHelper, DatesHelper, etc. |
 
+### AI Tools
+
+| Document | Description |
+|----------|-------------|
+| [AI Tools Overview](08-ai-tools/overview.md) | Expose operations to AI agents: definition, kinds, response |
+| [Capabilities & Resources](08-ai-tools/capabilities.md) | Standard tools shared by servers, reference data |
+
 ### Testing & Ecosystem
 
 | Document | Description |
@@ -112,6 +119,7 @@ Beyond this core library, Splash provides higher-level packages for specific use
 | `Splash\Client\Splash` | Main static facade - entry point for all operations |
 | `Splash\Models\AbstractObject` | Base class for all Objects |
 | `Splash\Models\AbstractWidget` | Base class for all Widgets |
+| `Splash\Core\Models\AbstractAiTool` | Base class for all AI Tools |
 | `Splash\Components\FieldsFactory` | Fluent API for field definitions |
 
 ### Key Interfaces
@@ -121,3 +129,5 @@ Beyond this core library, Splash provides higher-level packages for specific use
 | `LocalClassInterface` | Always - your connector entry point |
 | `ObjectInterface` | Creating sync objects (use AbstractObject instead) |
 | `WidgetInterface` | Creating dashboard widgets (use AbstractWidget instead) |
+| `AiToolInterface` | Creating AI tools (use AbstractAiTool instead) |
+| `CapabilityAwareInterface` | A tool implements a standard capability |
