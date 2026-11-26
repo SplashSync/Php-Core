@@ -34,6 +34,7 @@ class BaseClient
     use Client\LocalClassTrait;
     use Client\ObjectsAccessTrait;
     use Client\WidgetsAccessTrait;
+    use Client\AiToolsTrait;
     use Client\ScopesTrait;
     use Client\ServicesTrait;
     use Client\SystemTrait;

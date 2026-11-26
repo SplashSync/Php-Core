@@ -175,6 +175,7 @@ class SOAPInterface implements CommunicationInterface
         $this->server->addFunction(SplServices::OBJECTS);      // Main Object management requests
         $this->server->addFunction(SplServices::FILE);         // Files management requests
         $this->server->addFunction(SplServices::WIDGETS);      // Information requests
+        $this->server->addFunction(SplServices::AI_TOOLS);     // Tools requests
     }
 
     /**

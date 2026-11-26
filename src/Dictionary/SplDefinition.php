@@ -98,6 +98,11 @@ class SplDefinition
     public const WIDGETS_PREFIX = "\\Splash\\Local\\Widgets\\";
 
     /**
+     * Prefix to be applied to all local AI tools classes
+     */
+    public const AI_TOOLS_PREFIX = "\\Splash\\Local\\AiTools\\";
+
+    /**
      * Module Default Translation Langage
      */
     public const DF_LANG = "en_US";

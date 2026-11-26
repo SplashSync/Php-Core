@@ -58,6 +58,13 @@ class Admin implements RouterInterface
                 $response['result'] = !empty($response['data']);
 
                 break;
+            case Methods::AI_TOOLS:
+                //====================================================================//
+                //  READING OF SERVER TOOLS LIST
+                $response['data'] = Splash::aiTools();
+                $response['result'] = true;
+
+                break;
             case Methods::SELF_TEST:
                 //====================================================================//
                 //  READING OF SERVER SELF-TEST RESULTS

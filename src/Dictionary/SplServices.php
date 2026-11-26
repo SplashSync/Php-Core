@@ -61,6 +61,13 @@ class SplServices
     public const WIDGETS = "Widgets";
 
     /**
+     * Tools service
+     * - Read Tools Definitions: kind, capability, inputs & outputs
+     * - Execute Tools
+     */
+    public const AI_TOOLS = "AiTools";
+
+    /**
      * List of All Available Services
      */
     public const ALL = array(
@@ -70,5 +77,6 @@ class SplServices
         self::OBJECTS,
         self::FILE,
         self::WIDGETS,
+        self::AI_TOOLS,
     );
 }
