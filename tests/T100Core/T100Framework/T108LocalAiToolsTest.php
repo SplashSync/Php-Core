@@ -329,6 +329,95 @@ class T108LocalAiToolsTest extends TestCase
     }
 
     /**
+     * An inline input always reaches the tool as a list
+     *
+     * @dataProvider inlineInputsProvider
+     *
+     * @param mixed            $received
+     * @param array<int,mixed> $expected
+     *
+     * @throws Exception
+     */
+    public function testInlineInputIsAlwaysAList($received, array $expected): void
+    {
+        $description = self::buildTool(SplAiToolKinds::READ, SplFields::INLINE, true)->description();
+        Assert::assertSame(array("input" => $expected), $description->filterInputs(array("input" => $received)));
+    }
+
+    /**
+     * An empty inline input is a missing input
+     *
+     * @throws Exception
+     */
+    public function testEmptyInlineInputIsMissing(): void
+    {
+        $description = self::buildTool(SplAiToolKinds::READ, SplFields::INLINE, true)->description();
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage("Missing required input: input");
+        $description->filterInputs(array("input" => array()));
+    }
+
+    /**
+     * Forms an inline input may be received in
+     *
+     * @return array<string, array{mixed, array<int, mixed>}>
+     */
+    public function inlineInputsProvider(): array
+    {
+        return array(
+            "a list" => array(array("A", "B"), array("A", "B")),
+            "a list flattened by the webservice" => array(array("array-0" => "A", "array-1" => "B"), array("A", "B")),
+            "its json form" => array('["A","B"]', array("A", "B")),
+        );
+    }
+
+    /**
+     * A malformed inline input is refused, and never breaks the server
+     *
+     * @dataProvider malformedInlineInputsProvider
+     *
+     * @param mixed $received
+     */
+    public function testMalformedInlineInputIsRefused($received, string $message): void
+    {
+        $tool = self::buildTool(SplAiToolKinds::READ, SplFields::INLINE, true);
+
+        //====================================================================//
+        // Definition level: an exception with a readable message
+        try {
+            $tool->description()->filterInputs(array("input" => $received));
+            Assert::fail("A malformed list must be refused");
+        } catch (Exception $exception) {
+            Assert::assertStringContainsString($message, $exception->getMessage());
+        }
+        //====================================================================//
+        // Execution level: a response carrying the error, the tool is not run
+        $response = $tool->execute(array("input" => $received));
+        Assert::assertFalse($response->isSuccess());
+        Assert::assertEquals(SplAiToolErrors::INVALID_INPUTS, $response->getErrorCode());
+        Assert::assertStringContainsString($message, (string) $response->getErrorMessage());
+        Assert::assertSame(array(), $response->getData());
+    }
+
+    /**
+     * Malformed forms of an inline input
+     *
+     * @return array<string, array{mixed, string}>
+     */
+    public function malformedInlineInputsProvider(): array
+    {
+        return array(
+            "csv" => array("A,B,C", "must be a list of values"),
+            "a single value" => array("A", "must be a list of values"),
+            "truncated json" => array('["A","B"', "must be a list of values"),
+            "a json string" => array('"A"', "must be a list of values"),
+            "a number" => array(12, "must be a list of values"),
+            "a list of lists" => array(array(array("A"), array("B")), "must be a list of simple values"),
+            "a json list of objects" => array('[{"sku":"A"}]', "must be a list of simple values"),
+        );
+    }
+
+    /**
      * Resources definitions that must be refused
      *
      * @return array<string, array{string, string, bool, int, string}>

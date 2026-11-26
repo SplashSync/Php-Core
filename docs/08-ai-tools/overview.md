@@ -128,6 +128,16 @@ On each execution, in this order:
 
 An undeclared key never leaves the server, whatever `run()` returns.
 
+### Inputs taking several values
+
+Declare the input as an `inline` field. `run()` then always receives a list, even for one value.
+The caller sends a list, or its JSON form. Anything else, a single value, CSV, a truncated JSON,
+is refused with `invalid_inputs` before the tool runs.
+
+```php
+$factory->create(SplFields::INLINE, "skus", "Product references")->isRequired();
+```
+
 ## Response
 
 Every execution returns an `AiToolResponse`, success or not. It always carries the same six keys:

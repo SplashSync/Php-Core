@@ -412,11 +412,11 @@ class AiToolDescription
     }
 
     /**
-     * Keep declared inputs, verify required ones
+     * Keep declared inputs, verify required ones, give inline inputs as lists
      *
      * @param array<string, mixed> $inputs Received inputs
      *
-     * @throws Exception When a required input is missing
+     * @throws Exception When a required input is missing, or an inline input is not a list
      *
      * @return array<string, mixed>
      */
@@ -425,8 +425,13 @@ class AiToolDescription
         $filtered = array();
         foreach ($this->inputs as $field) {
             $key = self::toTopLevelKey($field);
-            if (array_key_exists($key, $inputs) && !in_array($inputs[$key], array(null, ""), true)) {
-                $filtered[$key] = $inputs[$key];
+            if (array_key_exists($key, $inputs) && !in_array($inputs[$key], array(null, "", array()), true)) {
+                //====================================================================//
+                // An inline input is a list of values, whatever the form it was received in
+                $filtered[$key] = (SplFields::INLINE === ($field["type"] ?? null))
+                    ? self::toInlineList($key, $inputs[$key])
+                    : $inputs[$key]
+                ;
 
                 continue;
             }
@@ -507,6 +512,36 @@ class AiToolDescription
         $fieldId = self::toStringValue($field["id"] ?? null);
 
         return (string) (ListsHelper::listName($fieldId) ?: $fieldId);
+    }
+
+    /**
+     * Read an inline input as a list of values: a list, or its JSON form, nothing else
+     *
+     * @param mixed $value
+     *
+     * @throws Exception When the input is not a list of scalar values
+     *
+     * @return array<int, scalar>
+     */
+    private static function toInlineList(string $key, $value): array
+    {
+        //====================================================================//
+        // JSON form: decoding never throws, a malformed text gives null
+        if (is_string($value)) {
+            $value = json_decode($value, true);
+        }
+        if (!is_array($value)) {
+            throw new Exception(sprintf('Input %s must be a list of values, i.e. ["A", "B"]', $key));
+        }
+        $list = array();
+        foreach ($value as $item) {
+            if (!is_scalar($item)) {
+                throw new Exception(sprintf("Input %s must be a list of simple values", $key));
+            }
+            $list[] = $item;
+        }
+
+        return $list;
     }
 
     /**
