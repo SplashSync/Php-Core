@@ -329,6 +329,58 @@ class T108LocalAiToolsTest extends TestCase
     }
 
     /**
+     * Outputs declared in a list are rows: declared fields only, typed, also after the webservice
+     *
+     * @throws Exception
+     */
+    public function testListOutputsAreFilteredRows(): void
+    {
+        $tool = new class() extends AbstractAiTool {
+            protected static string $toolType = "list_outputs";
+
+            protected function buildOutputs(FieldsFactory $factory): void
+            {
+                $factory->create(SplFields::VARCHAR, "reference", "Reference")->isReadOnly();
+                $factory->create(SplFields::VARCHAR, "name", "Name")->inList("places")->isReadOnly();
+                $factory->create(SplFields::INT, "quantity", "Quantity")->inList("places")->isReadOnly();
+            }
+
+            /**
+             * @SuppressWarnings(UnusedFormalParameter)
+             */
+            protected function run(array $inputs): array
+            {
+                return array(array(
+                    "reference" => "A",
+                    "places" => array(
+                        array("name" => "Main", "quantity" => 3, "secret" => "removed"),
+                        "not a row",
+                        array("name" => "Shop", "quantity" => 0),
+                    ),
+                ));
+            }
+        };
+        $expected = array(array(
+            "reference" => "A",
+            "places" => array(
+                array("name" => "Main", "quantity" => 3),
+                array("name" => "Shop", "quantity" => 0),
+            ),
+        ));
+        //====================================================================//
+        // Local execution
+        $response = $tool->execute();
+        Assert::assertTrue($response->isSuccess());
+        Assert::assertSame($expected, $response->getData());
+        //====================================================================//
+        // Through the webservice: rows and types are restored
+        $description = AiToolDescription::fromArray(self::flatten($tool->description()->toArray()));
+        Assert::assertEquals(array("reference", "places"), $description->getOutputsIds());
+        $received = AiToolResponse::fromArray(self::flatten($response->toArray()), $description);
+        Assert::assertSame($expected, $received->getData());
+    }
+
+    /**
      * An inline input always reaches the tool as a list
      *
      * @dataProvider inlineInputsProvider

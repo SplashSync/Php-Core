@@ -412,6 +412,16 @@ class AiToolDescription
     }
 
     /**
+     * Keys of the outputs, as found in each returned item: a list counts for one key
+     *
+     * @return string[]
+     */
+    public function getOutputsIds(): array
+    {
+        return array_values(array_unique(array_map(array(self::class, "toTopLevelKey"), $this->outputs)));
+    }
+
+    /**
      * Keep declared inputs, verify required ones, give inline inputs as lists
      *
      * @param array<string, mixed> $inputs Received inputs
@@ -446,26 +456,21 @@ class AiToolDescription
     /**
      * Keep declared outputs only on each item, with values cast to their declared type
      *
+     * Outputs declared in a list are rows under the name of the list:
+     * each row keeps the declared fields of the list only.
+     *
      * @param mixed $items Items returned by the tool, or received through the webservice
      *
      * @return array<int, array<string, mixed>>
      */
     public function filterItems($items): array
     {
-        $types = array();
-        foreach ($this->outputs as $field) {
-            $types[self::toTopLevelKey($field)] = self::toStringValue($field["type"] ?? null);
-        }
+        $shape = self::toOutputsShape($this->outputs);
         $filtered = array();
         foreach (is_array($items) ? $items : array() as $item) {
-            if (!is_array($item)) {
-                continue;
+            if (is_array($item)) {
+                $filtered[] = self::filterValues($shape, $item);
             }
-            $values = array();
-            foreach (array_intersect_key($item, $types) as $key => $value) {
-                $values[(string) $key] = self::toTypedValue($types[$key], $value);
-            }
-            $filtered[] = $values;
         }
 
         return $filtered;
@@ -474,6 +479,66 @@ class AiToolDescription
     //====================================================================//
     // INTERNALS
     //====================================================================//
+
+    /**
+     * Types of the outputs by key; for the fields of a list, types of the row fields by list name
+     *
+     * @param array<int, array<string, mixed>> $outputs
+     *
+     * @return array<string, array<string, string>|string>
+     */
+    private static function toOutputsShape(array $outputs): array
+    {
+        $shape = array();
+        foreach ($outputs as $field) {
+            $fieldId = self::toStringValue($field["id"] ?? null);
+            $fieldType = self::toStringValue($field["type"] ?? null);
+            $listName = ListsHelper::listName($fieldId);
+            if (!$listName) {
+                $shape[$fieldId] = $fieldType;
+
+                continue;
+            }
+            $rows = is_array($shape[$listName] ?? null) ? $shape[$listName] : array();
+            $rowType = (string) (ListsHelper::fieldName($fieldType) ?: $fieldType);
+            $rows[(string) ListsHelper::fieldName($fieldId)] = $rowType;
+            $shape[$listName] = $rows;
+        }
+
+        return $shape;
+    }
+
+    /**
+     * Keep the declared keys of an item, or of a list row, with typed values
+     *
+     * @param array<string, array<string, string>|string> $shape
+     * @param array<int|string, mixed>                    $values
+     *
+     * @return array<string, mixed>
+     */
+    private static function filterValues(array $shape, array $values): array
+    {
+        $filtered = array();
+        foreach (array_intersect_key($values, $shape) as $key => $value) {
+            $type = $shape[$key];
+            if (!is_array($type)) {
+                $filtered[(string) $key] = self::toTypedValue($type, $value);
+
+                continue;
+            }
+            //====================================================================//
+            // A list: rows of declared fields only
+            $rows = array();
+            foreach (is_array($value) ? $value : array() as $row) {
+                if (is_array($row)) {
+                    $rows[] = self::filterValues($type, $row);
+                }
+            }
+            $filtered[(string) $key] = $rows;
+        }
+
+        return $filtered;
+    }
 
     /**
      * Cast a value to the PHP type of a Splash field type; empty is null
