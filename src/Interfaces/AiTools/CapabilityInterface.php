@@ -31,6 +31,12 @@ interface CapabilityInterface
     public static function getCode(): string;
 
     /**
+     * Type of the Tools implementing this capability: the same name on every server,
+     * whatever the server calls its own implementation.
+     */
+    public static function getType(): string;
+
+    /**
      * Version of the contract: a removal or a type change bumps it
      */
     public static function getVersion(): int;

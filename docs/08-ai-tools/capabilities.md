@@ -10,6 +10,7 @@ any server.
 
 | | Specific tool | Capability tool |
 |---|---|---|
+| Type | Class name in snake case, or `$toolType` | Given by the capability |
 | Definition | Declared by the tool | Taken from the capability |
 | Marker | None | Implements `CapabilityAwareInterface` |
 | `description()->isCapability()` | `false` | `true` |
@@ -18,7 +19,8 @@ any server.
 ### Defining a Capability
 
 Extend `Splash\Core\Models\AbstractCapability`. Defaults: version `1`, kind `READ`, 20 items, no
-cache.
+cache, and a tool type built from the whole code: `Splash.Capabilities.Stock.Check` gives
+`splash_capabilities_stock_check`. Override `getType()` to give another one.
 
 ```php
 <?php
@@ -89,7 +91,9 @@ class StockCheck extends AbstractAiTool implements CapabilityAwareInterface
 }
 ```
 
-Name, description, kind, inputs, outputs and limits come from the capability. The static
+Type, name, description, kind, inputs, outputs and limits come from the capability. The type is
+the same on every server: `Splash.Capabilities.Stock.Check` is always exposed as
+`splash_capabilities_stock_check`, whatever the class of the tool is called. The static
 properties and the `buildInputs()` / `buildOutputs()` of the tool are ignored.
 
 ### Fingerprint

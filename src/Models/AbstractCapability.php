@@ -28,6 +28,21 @@ abstract class AbstractCapability implements CapabilityInterface
 {
     /**
      * @inheritDoc
+     *
+     * Defaults to the whole code, in snake case:
+     * Splash.Capabilities.Stock.Check => splash_capabilities_stock_check
+     */
+    public static function getType(): string
+    {
+        return strtolower((string) preg_replace(
+            array('/(?<=[a-z0-9])[A-Z]/', '/[^A-Za-z0-9]+/'),
+            array('_$0', '_'),
+            static::getCode()
+        ));
+    }
+
+    /**
+     * @inheritDoc
      */
     public static function getVersion(): int
     {

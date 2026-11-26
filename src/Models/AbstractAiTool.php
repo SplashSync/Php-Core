@@ -107,10 +107,14 @@ abstract class AbstractAiTool implements AiToolInterface
     /**
      * @inheritDoc
      *
-     * Defaults to the class name in snake case: StockCheck => stock_check
+     * A Tool implementing a Capability takes the type of the Capability: same name on every server.
+     * Otherwise defaults to the class name in snake case: ProductSheet => product_sheet
      */
     public function getType(): string
     {
+        if ($this instanceof CapabilityAwareInterface) {
+            return $this->getCapability()::getType();
+        }
         if (__CLASS__ != static::$toolType) {
             return static::$toolType;
         }

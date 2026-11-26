@@ -362,7 +362,7 @@ class T108LocalAiToolsTest extends TestCase
     public function testCapabilityDrivesTheDefinition(): void
     {
         $tool = new class() extends AbstractAiTool implements CapabilityAwareInterface {
-            protected static string $toolType = "sample_check";
+            protected static string $toolType = "ignored_type";
             protected static string $name = "Ignored";
             protected static int $maxItems = 99;
 
@@ -383,7 +383,12 @@ class T108LocalAiToolsTest extends TestCase
         };
 
         $description = $tool->description();
-        Assert::assertEquals("sample_check", $description->getType());
+        //====================================================================//
+        // Type comes from the capability, not from the tool
+        // Type comes from the capability, not from the tool: by default its whole code
+        Assert::assertEquals("splash_capabilities_sample_check", SampleCapability::getType());
+        Assert::assertEquals(SampleCapability::getType(), $tool->getType());
+        Assert::assertEquals(SampleCapability::getType(), $description->getType());
         Assert::assertEquals("Sample check", $description->getName());
         Assert::assertEquals("Splash.Capabilities.Sample.Check", $description->getCapability());
         Assert::assertTrue($description->isCapability());
