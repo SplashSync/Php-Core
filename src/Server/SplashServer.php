@@ -164,6 +164,19 @@ class SplashServer
         return self::run($id, $data, __FUNCTION__);
     }
 
+    /**
+     * Tools server functions
+     *
+     * @param string $id   WebService Node Identifier
+     * @param string $data WebService Packaged Data Inputs
+     *
+     * @return null|string WebService Packaged Data Outputs
+     */
+    public static function aiTools(string $id, string $data): ?string
+    {
+        return self::run($id, $data, __FUNCTION__);
+    }
+
     //====================================================================//
     //  WEBSERVICE SERVER MANAGEMENT
     //====================================================================//

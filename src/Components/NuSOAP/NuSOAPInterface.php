@@ -134,6 +134,7 @@ class NuSOAPInterface implements CommunicationInterface
         $this->server->register(SplServices::OBJECTS);         // Main Object management requests
         $this->server->register(SplServices::FILE);            // Files management requests
         $this->server->register(SplServices::WIDGETS);         // Information requests
+        $this->server->register(SplServices::AI_TOOLS);        // Tools requests
     }
 
     /**

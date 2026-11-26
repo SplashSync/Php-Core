@@ -103,3 +103,18 @@ function Widgets(string $id, string $data): ?string
 
     return $server->widgets($id, $data);
 }
+
+/**
+ * Tools Retrieval server functions
+ *
+ * @param string $id   WebService Node Identifier
+ * @param string $data WebService Packaged Data Inputs
+ *
+ * @return null|string WebService Packaged Data Outputs or NUSOAP Error
+ */
+function AiTools(string $id, string $data): ?string
+{
+    $server = new SplashServer();
+
+    return $server->aiTools($id, $data);
+}

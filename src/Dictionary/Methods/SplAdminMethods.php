@@ -41,6 +41,11 @@ class SplAdminMethods
     public const WIDGETS = 'widgets';
 
     /**
+     * Get List of Available Tools for this Client
+     */
+    public const AI_TOOLS = 'aitools';
+
+    /**
      * List of All Available Methods
      */
     public const ALL = array(
@@ -48,5 +53,6 @@ class SplAdminMethods
         self::OBJECTS,
         self::SELF_TEST,
         self::WIDGETS,
+        self::AI_TOOLS,
     );
 }
