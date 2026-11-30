@@ -119,7 +119,7 @@ class Local implements LocalClassInterface
         //====================================================================//
         // Server Logo & Images
         $informations->icoraw = BaseClient::file()->readFileContents(
-            dirname(__DIR__, 3)."/img/Splash-ico.png"
+            dirname(__DIR__)."/img/Splash-ico.png"
         );
         $informations->logourl = "https://www.splashsync.com/bundles/theme/img/splash-logo.png";
 
