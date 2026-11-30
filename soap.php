@@ -18,6 +18,7 @@
  */
 
 use Splash\Core\Client\Splash;
+use Splash\Core\Helpers\Debug\DebugPage;
 use Splash\Core\Server\SplashServer;
 
 //====================================================================//
@@ -89,11 +90,8 @@ if ($userAgent && (false !== strpos($userAgent, "SOAP"))) {
         echo "\xEF\xBB\xBF";
     }
     //====================================================================//
-    // Output Server Analyze & Debug
-    echo SplashServer::getStatusInformations();
-    //====================================================================//
-    // Output Module Complete Log
-    echo Splash::log()->getHtmlLogList();
+    // Output Server Analyze, Features & Logs as a Debug Page
+    echo DebugPage::render();
 } else {
     echo "This WebService Provide no Description";
 }
