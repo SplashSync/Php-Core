@@ -147,11 +147,15 @@ Every execution returns an `AiToolResponse`, success or not. It always carries t
     "success": true,
     "error": null,
     "data": [{"sku": "ABC-1", "stock": 42}],
-    "meta": {"tool": "stock_check", "capability": null, "count": 1, "truncated": false, "duration": 12, "rawTruncated": false},
+    "meta": {"tool": "stock_check", "capability": null, "fingerprint": "9f2c...", "count": 1, "truncated": false, "duration": 12, "rawTruncated": false},
     "raw": null,
     "logs": []
 }
 ```
+
+`meta.fingerprint` is the fingerprint of the tool definition used to run it: a caller
+that stored the definition compares it with its own copy to know whether to read the
+definition again.
 
 A failure is a response too:
 
@@ -160,7 +164,7 @@ A failure is a response too:
     "success": false,
     "error": {"code": "invalid_inputs", "message": "Missing required input: sku"},
     "data": [],
-    "meta": {"tool": "stock_check", "capability": null, "count": 0, "truncated": false, "duration": 0, "rawTruncated": false},
+    "meta": {"tool": "stock_check", "capability": null, "fingerprint": "9f2c...", "count": 0, "truncated": false, "duration": 0, "rawTruncated": false},
     "raw": null,
     "logs": []
 }

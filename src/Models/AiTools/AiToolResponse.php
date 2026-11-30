@@ -83,6 +83,7 @@ class AiToolResponse
         $this->meta = $meta + array(
             "tool" => null,
             "capability" => null,
+            "fingerprint" => null,
             "count" => count($data),
             "truncated" => false,
             "duration" => 0,
@@ -351,6 +352,10 @@ class AiToolResponse
      */
     private static function describe(AiToolDescription $description): array
     {
-        return array("tool" => $description->getType(), "capability" => $description->getCapability());
+        return array(
+            "tool" => $description->getType(),
+            "capability" => $description->getCapability(),
+            "fingerprint" => $description->getFingerprint(),
+        );
     }
 }

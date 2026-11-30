@@ -131,6 +131,12 @@ class T108LocalAiToolsTest extends TestCase
         Assert::assertCount(5, $response->getData());
         Assert::assertSame(array("name" => "item-1", "rank" => 1), $response->getData()[0]);
         Assert::assertEquals("dummy_list", $response->getMeta("tool"));
+        //====================================================================//
+        // The fingerprint tells a caller whether its stored definition is outdated
+        Assert::assertEquals(
+            Splash::aiTool("dummy_list")->description()->getFingerprint(),
+            $response->getMeta("fingerprint")
+        );
         Assert::assertEquals(5, $response->getMeta("count"));
         Assert::assertTrue($response->getMeta("truncated"));
         Assert::assertNull($response->getRaw());
@@ -188,6 +194,7 @@ class T108LocalAiToolsTest extends TestCase
         Assert::assertEquals("Missing required input: prefix", $response->getErrorMessage());
         Assert::assertEmpty($response->getData());
         Assert::assertEquals("dummy_list", $response->getMeta("tool"));
+        Assert::assertNotEmpty($response->getMeta("fingerprint"));
     }
 
     /**
