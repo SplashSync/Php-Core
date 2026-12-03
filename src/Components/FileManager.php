@@ -377,9 +377,13 @@ class FileManager
     /**
      * PHPUNIT - Check if File is Available on Local System for Debug
      *
+     * Fake files & images used by tests are given with their full local path
+     * (they are stored by the splash/validator package). The file is only
+     * read if its checksum matches the one given by the caller.
+     *
      * @param string $file File Identifier (Given by Splash Server)
      *
-     * @return null|string False if not found, else file full path
+     * @return null|string Null if not found, else file full path
      */
     private function getDebugFullPath(string $file): ?string
     {
@@ -393,18 +397,9 @@ class FileManager
             return null;
         }
         //====================================================================//
-        // Filter File Path to Remove Dir
-        $filename = pathinfo($file, PATHINFO_BASENAME);
-        //====================================================================//
-        // Look for File in Local FileSystem
-        $locations = array(
-            dirname(__DIR__)."/Resources/files/",
-            dirname(__DIR__)."/Resources/img/",
-        );
-        foreach ($locations as $location) {
-            if (is_file($location.$filename)) {
-                return $location.$filename;
-            }
+        // Given Path is a Local File
+        if (is_file($file)) {
+            return $file;
         }
 
         return null;
