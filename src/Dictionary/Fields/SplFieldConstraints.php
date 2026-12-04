@@ -68,4 +68,13 @@ class SplFieldConstraints
      * Apply a Reverse Sort Constraint to Varchar Field
      */
     public const SORT_DESC = "isOrderedReverse";
+
+    /**
+     * Apply a Unique Items Constraint to List Fields
+     *
+     * A value may appear only once in the list: the application merges or
+     * refuses duplicates (e.g. the same component twice in a kit).
+     * Generators must then never produce the same value twice.
+     */
+    public const UNIQUE_ITEMS = "isUniqueItems";
 }
