@@ -22,10 +22,8 @@ parameters:
     mode:               "splashsync"
     exclude:            ['vendor', 'soap.php', 'libs', 'Templates/Local/Objects/Dummy', 'Tests']
 
-    # For Building Splash Documentation
-    doc-src:            '/src/Resources/docs'
-    doc-target:         '/public'
-    doc-contents:       ["splash-faq"]
+    # Documentation is on GitHub (docs/), public/ only redirects to it
+    doc-enable:         false
 
     # For Building Splash Module
     mod-enable:         false

@@ -19,7 +19,6 @@
 # Include Pipeline Templates
 include:
   - remote: 'https://raw.githubusercontent.com/BadPixxel/Php-Sdk/3.0/gitlab/php/defaults.yaml'
-  - remote: 'https://raw.githubusercontent.com/BadPixxel/Php-Sdk/3.0/gitlab/pages.yaml'
 
 ################################################################
 # Defined Pipeline Stages
@@ -99,3 +98,19 @@ functional:php-7.4:
     extends:  .functional
     stage:    Php-7.4
     image:    registry.gitlab.com/badpixxel-projects/php-sdk:php-7.4
+
+################################################################
+# Gitlab Pages: Redirect to GitHub Documentation
+################################################################
+
+pages:
+    image:      alpine:latest
+    stage:      Builds
+    tags:       [ Dedicated ]
+    script:
+        - echo "Documentation is on GitHub, public/ only redirects to it"
+    rules:
+        - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+    artifacts:
+        paths:
+            - public
