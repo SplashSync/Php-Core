@@ -67,6 +67,29 @@ class T408ExtensionsManagerTest extends TestCase
     }
 
     /**
+     * An unknown class is rejected without calling autoloaders.
+     *
+     * Files are already loaded, and third party autoloaders may fail
+     * on missing classes (i.e. Restler on Dolibarr API).
+     */
+    public function testMissingClassSkipsAutoload(): void
+    {
+        $className = "Splash\\Local\\Objects\\Filters\\NotAnExtension";
+        $autoloaded = array();
+        $autoloader = function (string $class) use (&$autoloaded): void {
+            $autoloaded[] = $class;
+        };
+        spl_autoload_register($autoloader);
+
+        try {
+            Assert::assertNull(TestableExtensionsManager::checkClassFile($className, __FILE__));
+        } finally {
+            spl_autoload_unregister($autoloader);
+        }
+        Assert::assertNotContains($className, $autoloaded);
+    }
+
+    /**
      * Files loader paths point to the listed files.
      */
     public function testFilesLoaderPathsAreResolvable(): void

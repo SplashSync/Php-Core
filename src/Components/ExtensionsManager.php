@@ -153,8 +153,10 @@ class ExtensionsManager
     protected static function isClassFile(string $className, string $fullPath): ?string
     {
         //====================================================================//
-        // Check if Class Exists
-        if (!class_exists($className)) {
+        // Check if Class Exists, without Autoload:
+        // the file was already loaded, and third party autoloaders
+        // may fail on missing classes (i.e. Restler on Dolibarr API)
+        if (!class_exists($className, false)) {
             return null;
         }
         //====================================================================//
