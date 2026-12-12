@@ -16,7 +16,11 @@
 namespace Splash\Core\Dictionary\Fields;
 
 /**
- * Dictionary for Constraint to Apply on Fields Generated Data
+ * Dictionary of Field Options: Constraints on Test Data Generation & Comparison
+ *
+ * Set on a field with addOption(), or in a template with SplFieldProps::OPTIONS.
+ * Used by the Validator: data generators follow them, read back comparison
+ * honours UNORDERED_ITEMS.
  */
 class SplFieldConstraints
 {
@@ -35,12 +39,12 @@ class SplFieldConstraints
     public const ALT_TAGS = "altTags";
 
     /**
-     * Apply a Min length Constraint to Varchar Field
+     * Apply a Min Length Constraint to Varchar Fields
      */
     public const LENGTH_MIN = "minLength";
 
     /**
-     * Apply a Min length Constraint to Varchar Field
+     * Apply a Max Length Constraint to Varchar, Phone & Url Fields
      */
     public const LENGTH_MAX = "maxLength";
 
@@ -60,12 +64,12 @@ class SplFieldConstraints
     public const HTML = "isHtml";
 
     /**
-     * Apply a Sort Constraint to Varchar Field
+     * Sort Generated Values of Inline Fields, Ascending
      */
     public const SORT_ASC = "isOrdered";
 
     /**
-     * Apply a Reverse Sort Constraint to Varchar Field
+     * Sort Generated Values of Inline Fields, Descending
      */
     public const SORT_DESC = "isOrderedReverse";
 
@@ -75,6 +79,28 @@ class SplFieldConstraints
      * A value may appear only once in the list: the application merges or
      * refuses duplicates (e.g. the same component twice in a kit).
      * Generators must then never produce the same value twice.
+     * List fields only. Read back is still compared in order: add
+     * UNORDERED_ITEMS when the application does not keep the items order.
      */
     public const UNIQUE_ITEMS = "isUniqueItems";
+
+    /**
+     * Apply an Unordered Items Constraint to List Fields
+     *
+     * The application may read the list items back in any order (e.g. links
+     * to categories stored without position). Set on any sub-field of a list,
+     * it applies to the whole list: read back rows are paired with written
+     * rows regardless of their order, and each pair must match on every
+     * compared sub-field. Independent of UNIQUE_ITEMS: an unordered list
+     * may hold duplicates, an unique items list may keep its order.
+     */
+    public const UNORDERED_ITEMS = "isUnorderedItems";
+
+    /**
+     * Constraints Allowed on List Fields Only
+     */
+    public const LIST_ONLY = array(
+        self::UNIQUE_ITEMS,
+        self::UNORDERED_ITEMS,
+    );
 }

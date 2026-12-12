@@ -180,6 +180,42 @@ they travel with the field definition on every server. On the field object:
 which returns valid, unique tags without the field own tag. A template declares them through
 `SplFieldProps::OPTIONS => array(SplFieldConstraints::ALT_TAGS => InlineHelper::fromArray($tags))`.
 
+### Field Options
+
+Field options are extra constraints, stored in the `options` of the field definition. The
+[Validator](https://gitlab.com/SplashTools/Validator) follows them to generate test data, and
+to compare data read back after a write. Keys are in `SplFieldConstraints`:
+
+```php
+use Splash\Core\Dictionary\Fields\SplFieldConstraints;
+
+$this->fieldsFactory()->create(SplFields::VARCHAR)
+    ->identifier("reference")
+    ->addOption(SplFieldConstraints::LENGTH_MAX, 30)
+    ->addOption(SplFieldConstraints::CASE_UPPER)
+;
+```
+
+A template declares them with `SplFieldProps::OPTIONS => array(SplFieldConstraints::... => value)`.
+
+| Constant          | Key                | Fields                | Effect                                                    |
+|-------------------|--------------------|-----------------------|-----------------------------------------------------------|
+| `TEMPLATE`        | `tmpl`             | any                   | Code of the template the field was built from (automatic) |
+| `ALT_TAGS`        | `altTags`          | any                   | Alternate auto-mapping tags, see above                    |
+| `LENGTH_MIN`      | `minLength`        | varchar               | Minimum length of generated values                        |
+| `LENGTH_MAX`      | `maxLength`        | varchar, phone, url   | Maximum length of generated values                        |
+| `CASE_LOWER`      | `isLowerCase`      | varchar               | Generated values in lower case                            |
+| `CASE_UPPER`      | `isUpperCase`      | varchar               | Generated values in upper case                            |
+| `HTML`            | `isHtml`           | varchar               | Generated values are HTML                                 |
+| `SORT_ASC`        | `isOrdered`        | inline                | Generated values sorted ascending                         |
+| `SORT_DESC`       | `isOrderedReverse` | inline                | Generated values sorted descending                        |
+| `UNIQUE_ITEMS`    | `isUniqueItems`    | list only             | No duplicated value in generated lists                    |
+| `UNORDERED_ITEMS` | `isUnorderedItems` | list only             | List read back in any order, compared row by row          |
+
+`UNIQUE_ITEMS` and `UNORDERED_ITEMS` are independent and allowed on list fields only
+(`SplFieldConstraints::LIST_ONLY`): the Validator refuses a field definition carrying them
+on another type. See [Unique & Unordered Lists](lists.md#unique--unordered-lists).
+
 ## Field Groups
 
 Groups organize related fields together. In the Toolkit UI, each group becomes a **tab**.

@@ -300,13 +300,44 @@ foreach ($this->object->getImages() as $index => $image) {
 }
 ```
 
+## Unique & Unordered Lists
+
+By default, a list is a sequence: the Validator writes items in a given order, and expects
+them back in the same order. Two options of `SplFieldConstraints`, set on a list sub-field,
+change this behaviour. Both are independent, and allowed on list fields only.
+
+| Option            | Generation                         | Read back comparison                           |
+|-------------------|------------------------------------|------------------------------------------------|
+| `UNIQUE_ITEMS`    | Never the same value twice         | Unchanged: items compared in order             |
+| `UNORDERED_ITEMS` | Unchanged                          | Rows paired regardless of order, whole rows    |
+
+- **`UNIQUE_ITEMS`**: the application merges or refuses duplicates (the same component twice
+  in a kit, the same category twice on a product). Order still matters.
+- **`UNORDERED_ITEMS`**: the application does not keep the items order (links stored without
+  position). Set on any sub-field, it applies to the whole list. Each written row must be
+  found back, equal on every compared sub-field: `A x2, B x3` read as `B x3, A x2` is valid,
+  read as `B x2, A x3` is not. Same number of rows is required.
+
+Rows are only paired when the written data holds every compared sub-field of the list:
+otherwise the list is compared in order, as any other list.
+
+```php
+// Product categories: one link per category, stored without order
+$this->fieldsFactory()->create(ObjectsHelper::encode("Category", SplFields::ID))
+    ->identifier("category")
+    ->inList("categories")
+    ->addOption(SplFieldConstraints::UNIQUE_ITEMS)
+    ->addOption(SplFieldConstraints::UNORDERED_ITEMS)
+;
+```
+
 ## Best Practices
 
 1. **Consistent list names**: Use clear, descriptive names (`lines`, `images`, `addresses`)
 
 2. **Handle deletions**: Always remove items that are no longer in the incoming data
 
-3. **Preserve order**: Maintain item order as received from Splash
+3. **Preserve order**: Maintain item order as received from Splash, or flag the list with `UNORDERED_ITEMS` when the application cannot
 
 4. **Use helpers**: Always use `ListsHelper` for consistent data formatting
 
